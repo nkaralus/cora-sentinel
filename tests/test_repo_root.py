@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {".gitignore", "CHANGELOG.md", "LICENSE", "MANIFEST.in", "README.md", "pyproject.toml",
+FILES = {".gitignore", "CHANGELOG.md", "LICENSE", "MANIFEST.in", "NOTICE", "README.md", "pyproject.toml",
          "models",                                                       # a symlink to a local models directory (see the CHANGELOG, 0.8.5)
          "exceptions.txt", "rogue-subnets.txt", "trackers-starter.txt",  # loose starter lists that docs/ and examples/ still name
          "violation-reports.md", "violation.example.json", "violation.schema.json"}

@@ -329,4 +329,4 @@ commit `ac3f126` under `src/cora_sentinel/_vendor/subnetbus`; `tools/vendor_bus.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+AGPL-3.0-or-later. See [LICENSE](LICENSE).

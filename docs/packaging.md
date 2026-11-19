@@ -132,7 +132,7 @@ compile). `PYTHONPATH` is set in the config, not the unit, so the side-install i
   22.04 (3.10) and Debian 12 (3.11) are **not tested**.
 - `pyproject.toml` asks for `setuptools>=68` and uses the table form of the license, so Ubuntu 24.04's own setuptools (68.1.2)
   can build it. Newer setuptools prints a deprecation warning for that form (it announces 2027-02-18 as the date to move to
-  PEP 639); when the oldest distro you target ships setuptools 77 or later, switch to `license = "MIT"` and
+  PEP 639); when the oldest distro you target ships setuptools 77 or later, switch to `license = "AGPL-3.0-or-later"` and
   `license-files`.
 - The `.deb` is built with `dpkg-deb` alone, so it is not a Debian *source* package (no `debian/` tree for a PPA or the
   archive). `Maintainer:` defaults to a GitHub no-reply address; set `DEB_MAINTAINER` to change it.

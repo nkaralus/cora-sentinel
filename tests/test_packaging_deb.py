@@ -49,7 +49,7 @@ def source(tmp_path_factory):
     for d in ("src", "deploy", "packaging", "docs", "tools", "tests", "examples", "schema"):
         if (ROOT / d).is_dir():
             shutil.copytree(ROOT / d, dst / d, ignore=skip)
-    for f in ("pyproject.toml", "MANIFEST.in", "LICENSE", "README.md", "CHANGELOG.md"):
+    for f in ("pyproject.toml", "MANIFEST.in", "LICENSE", "NOTICE", "README.md", "CHANGELOG.md"):
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, dst / f)
     return dst
@@ -142,7 +142,7 @@ def test_the_wheel_carries_the_vendored_gate_its_license_and_its_lock(wheel):
 def test_the_wheel_builds_with_the_toolchain_ubuntu_ships(tmp_path):
     """setuptools 68 (Ubuntu 24.04) must be able to read pyproject.toml: the license is the table form."""
     text = (ROOT / "pyproject.toml").read_text()
-    assert 'requires = ["setuptools>=68"]' in text and 'license = { text = "MIT" }' in text
+    assert 'requires = ["setuptools>=68"]' in text and 'license = { text = "AGPL-3.0-or-later" }' in text
     assert "license-files" not in text and "dependencies = []" in text
 
 
@@ -150,7 +150,7 @@ def test_the_sdist_is_an_allow_list_and_complete_enough_to_rebuild_the_wheel(sdi
     with tarfile.open(sdist) as tf:
         names = [n.split("/", 1)[1] for n in tf.getnames() if "/" in n]
         tf.extractall(tmp_path / "x", filter="data") if hasattr(tarfile, "data_filter") else tf.extractall(tmp_path / "x")
-    must = ["src/cora_sentinel/_vendor/subnetbus/VENDOR.lock", "src/cora_sentinel/_vendor/subnetbus/LICENSE", "LICENSE",
+    must = ["src/cora_sentinel/_vendor/subnetbus/VENDOR.lock", "src/cora_sentinel/_vendor/subnetbus/LICENSE", "LICENSE", "NOTICE",
             "packaging/build_deb.sh", "packaging/debian/postinst", "deploy/cora-sentinel.service", "tools/vendor_bus.py",
             "tests/test_vendor.py", "docs/packaging.md", "schema/violation.schema.json", "pyproject.toml", "MANIFEST.in"]
     assert [m for m in must if m not in names] == []
@@ -325,7 +325,10 @@ def test_the_man_pages_are_installed_gzipped_with_the_build_date_and_the_version
 def test_the_copyright_file_credits_both_licenses_and_names_the_vendored_commit(data):
     c = (data / "usr/share/doc/cora-sentinel/copyright").read_text()
     assert c.startswith("Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/")
-    assert c.count("License: MIT") >= 3 and "ac3f126946056b3b24eea9dbc15015b5a5639706" in c and "_vendor/subnetbus/*" in c
+    assert "Files: *\nCopyright: 2026 Nicholas Karalus\nLicense: AGPL-3.0-or-later\n" in c              # holder from NOTICE
+    assert c.count("License: AGPL-3.0-or-later") == 2 and "GNU AFFERO GENERAL PUBLIC LICENSE" in c
+    assert c.count("License: MIT") == 3 and "ac3f126946056b3b24eea9dbc15015b5a5639706" in c and "_vendor/subnetbus/*" in c
+    assert "_vendor/mule/*" in c and "names Apache-2.0" in c                                          # vendored copies stay MIT
     assert "Copyright: 2026 Nick and contributors" in c and "Permission is hereby granted" in c
     doc = data / "usr/share/doc/cora-sentinel"
     assert gzip.decompress((doc / "changelog.gz").read_bytes()).decode().startswith("# Changelog")

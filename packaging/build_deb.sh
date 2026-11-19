@@ -112,19 +112,22 @@ cora-sentinel (${version}-${rev}) unstable; urgency=medium
 CHG
 
 vend="$site/cora_sentinel/_vendor/subnetbus"
-python3 - "$repo/LICENSE" "$vend/LICENSE" "$vend/VENDOR.lock" "$doc/copyright" <<'PY'
+mule="$site/cora_sentinel/_vendor/mule"
+python3 - "$repo/LICENSE" "$repo/NOTICE" "$vend/LICENSE" "$vend/VENDOR.lock" "$mule/LICENSE" "$mule/VENDOR.lock" "$doc/copyright" <<'PY'
 import json, re, sys
-own, bus, lock, out = sys.argv[1:5]
-own_t, bus_t, lk = open(own).read(), open(bus).read(), json.load(open(lock))
+own, notice, bus, lock, mule, mlock, out = sys.argv[1:8]
+rd = lambda p: open(p, encoding="utf-8").read()
+own_t, bus_t, mule_t, lk, mlk = rd(own), rd(bus), rd(mule), json.load(open(lock)), json.load(open(mlock))
+holder = re.search(r"Copyright \(c\) (.+?)\. Licensed", rd(notice)).group(1)    # NOTICE: "Copyright (c) <year> <holder>. Licensed under ..."
 cr = lambda t: re.search(r"^Copyright.*$", t, re.M).group(0).replace("Copyright (c) ", "").replace("Copyright ", "")
-body = "\n".join(" " + l if l.strip() else " ." for l in own_t.strip().splitlines()[2:])        # the MIT text, after its title
-open(out, "w").write(f"""Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+text = lambda t, skip: "\n".join(" " + l.rstrip() if l.strip() else " ." for l in t.strip("\n").splitlines()[skip:])
+open(out, "w", encoding="utf-8").write(f"""Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: cora-sentinel
 Source: https://github.com/nkaralus/cora-sentinel
 
 Files: *
-Copyright: {cr(own_t)}
-License: MIT
+Copyright: {holder}
+License: AGPL-3.0-or-later
 
 Files: usr/lib/python3/dist-packages/cora_sentinel/_vendor/subnetbus/*
 Copyright: {cr(bus_t)}
@@ -132,8 +135,17 @@ Comment: Vendored verbatim from {lk['upstream']} at commit {lk['commit']}
  ({lk['distribution']} {lk['version']}); VENDOR.lock beside the code records the sha256 of every file.
 License: MIT
 
+Files: usr/lib/python3/dist-packages/cora_sentinel/_vendor/mule/*
+Copyright: {cr(mule_t)}
+Comment: Vendored verbatim from {mlk['upstream']} at commit {mlk['commit']}
+ ({mlk['distribution']} {mlk['version']}); its NOTICE, shipped beside the code, names Apache-2.0.
 License: MIT
-{body}
+
+License: AGPL-3.0-or-later
+{text(own_t, 0)}
+
+License: MIT
+{text(bus_t, 2)}
 """)
 PY
 
